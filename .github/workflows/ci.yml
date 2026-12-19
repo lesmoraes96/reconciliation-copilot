@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e .
+      - name: Unit tests (tools, agent guardrails, MCP protocol)
+        run: python -m unittest discover -s tests -v
+      - name: Evals for the deterministic baseline (gate)
+        run: python -m reconciliation_copilot.evals --triager rules --min-accuracy 0.8
